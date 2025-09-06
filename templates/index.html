@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">    
+    <head>
+        <meta charset="UTF-8">
+        <title>To-Do-List</title>
+        <link rel="stylesheet" href="/static/style.css">
+        <script src="/static/script.js" defer></script>
+    </title>
+    <body>
+    <header onclick="toggleDashboard()">
+        My Dashboard
+    </header>
+
+    <div id="dashboard" class="dashboard">
+        <div class="section">
+            <h2>Tasks</h2>
+            <p>Here we’ll add and display tasks.</p>
+        </div>
+        <div class="section">
+            <h2>Calendar</h2>
+            <p>Here we’ll connect tasks with dates and times.</p>
+        </div>
+        <div class="section">
+            <h2>Categories</h2>
+            <p>Here we’ll create folders/tags for tasks (like School, Work).</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

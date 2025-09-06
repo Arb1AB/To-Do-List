@@ -1,0 +1,58 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f4f4f9;
+}
+
+header {
+    background: #2c3e50;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+.dashboard {
+    max-height: 0;
+    overflow: hidden;
+    background: white;
+    padding: 0 20px;
+    border-top: 2px solid #2c3e50;
+    transition: max-height 0.5s ease, padding 0.3s ease, box-shadow 0.5s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* softer glow when closed */
+}
+
+.dashboard.open {
+    max-height: 800px; /* enough space for content */
+    padding: 20px;
+    background: rgba(155, 89, 182, 0.05); /* soft purple background tint */
+    box-shadow: 0 0 60px rgba(155, 89, 182, 1); /* very strong purple glow */
+    animation: glowPulse 1.5s infinite alternate;
+}
+
+/* Keyframes for pulsing intense purple glow */
+@keyframes glowPulse {
+    from {
+        box-shadow: 0 0 40px rgba(155, 89, 182, 0.8);
+    }
+    to {
+        box-shadow: 0 0 80px rgba(155, 89, 182, 1);
+    }
+}
+
+.section {
+    margin: 20px 0;
+    padding: 15px;
+    border-radius: 6px;
+    background: #fafafa;
+    border: 1px solid #ddd;
+}
+
+.section h2 {
+    margin: 0 0 10px;
+    font-size: 1.1em;
+    color: #2c3e50;
+}
