@@ -20,27 +20,21 @@ header {
     overflow: hidden;
     background: white;
     padding: 0 20px;
-    border-top: 2px solid #2c3e50;
     transition: max-height 0.5s ease, padding 0.3s ease, box-shadow 0.5s ease;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* softer glow when closed */
+    box-shadow: none;
 }
 
 .dashboard.open {
-    max-height: 800px; /* enough space for content */
+    max-height: 800px;
     padding: 20px;
-    background: rgba(155, 89, 182, 0.05); /* soft purple background tint */
-    box-shadow: 0 0 60px rgba(155, 89, 182, 1); /* very strong purple glow */
-    animation: glowPulse 1.5s infinite alternate;
+    background: rgba(155, 89, 182, 0.1);
+    box-shadow: 0 0 120px rgba(155, 0, 255, 1);
+    animation: glowPulse 1.2s infinite alternate;
 }
 
-/* Keyframes for pulsing intense purple glow */
 @keyframes glowPulse {
-    from {
-        box-shadow: 0 0 40px rgba(155, 89, 182, 0.8);
-    }
-    to {
-        box-shadow: 0 0 80px rgba(155, 89, 182, 1);
-    }
+    from { box-shadow: 0 0 80px rgba(155, 0, 255, 0.9); }
+    to { box-shadow: 0 0 150px rgba(155, 0, 255, 1); }
 }
 
 .section {
@@ -57,7 +51,7 @@ header {
     color: #2c3e50;
 }
 
-/* Floating Task Box */
+/* === Floating Task Box (restored) === */
 #taskBox {
     position: fixed;
     left: 50%;
@@ -69,7 +63,7 @@ header {
     border-radius: 10px;
     box-shadow: 0 0 25px rgba(155, 89, 182, 0.8);
     padding: 10px;
-    z-index: 2000; /* ✅ keep it always on top of dashboard */
+    z-index: 2000;
 }
 
 #taskBox .task-header {
@@ -111,7 +105,6 @@ header {
     background: #9b59b6;
     color: white;
 }
-
 #addTaskBtn:hover {
     background: #7d3c98;
 }
@@ -120,7 +113,6 @@ header {
     background: #eee;
     color: #333;
 }
-
 #moreBtn:hover {
     background: #ddd;
 }
@@ -144,7 +136,6 @@ header {
     cursor: pointer;
     font-size: 0.9em;
 }
-
 #moreOptions button:hover {
     background: #ddd;
 }
@@ -184,7 +175,7 @@ header {
     background: #ddd;
 }
 
-/* Task cards */
+/* === Created Task Cards (with More dropdown) === */
 .task-item {
     background: #fafafa;
     border: 1px solid #ccc;
@@ -192,38 +183,64 @@ header {
     padding: 10px;
     margin: 8px 0;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    position: relative;
 }
 
 .task-item p {
     margin: 0;
-    flex: 1;
     font-size: 0.9em;
     color: #333;
 }
 
-.task-buttons {
-    display: flex;
-    gap: 5px;
-}
-
-.task-buttons button {
-    padding: 4px 6px;
-    font-size: 0.8em;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.task-buttons button:hover {
-    opacity: 0.8;
-}
-
-.pin-btn {
+/* More button inside created tasks */
+.more-btn {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
     background: #9b59b6;
     color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.9em;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+.more-btn:hover {
+    background: #7d3c98;
+}
+
+/* Dropdown menu */
+.more-menu {
+    position: absolute;
+    bottom: 40px;
+    right: 8px;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    animation: slideUp 0.3s ease;
+    z-index: 100;
+}
+
+.more-menu button {
+    padding: 8px;
+    border: none;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    font-size: 0.9em;
+}
+.more-menu button:hover {
+    background: #f4f4f9;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
 }
 
 /* Pinned tasks layout */
@@ -238,74 +255,30 @@ header {
 #pinnedTaskContainer .task-item {
     width: 180px;
     height: 120px;
+}
+
+/* Dashboard task layout (same as pinned tasks, left → right squares) */
+/* Task squares (dashboard + front page pinned) */
+#tasksSection .task-item,
+#pinnedTaskContainer .task-item {
+    width: 160px;
+    height: 110px;
     flex-direction: column;
     justify-content: flex-start;
     align-items: flex-start;
-}
-
-/* Extra controls (outside but merged with task box) */
-.task-extra-controls {
-    position: absolute;
-    right: -50px; /* sticks out to the right */
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.task-extra-controls button {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: none;
-    cursor: pointer;
-    font-size: 1.2em;
-    background: #eee;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-}
-
-.task-extra-controls button:hover {
-    background: #ddd;
-}
-/* Categories */
-#categoriesSection {
-    margin-top: 20px;
-}
-
-#categoriesSection button {
-    margin-bottom: 10px;
-    padding: 6px 10px;
-    background: #9b59b6;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-#categoriesSection button:hover {
-    background: #7d3c98;
-}
-
-.category-box {
-    border: 2px solid #9b59b6;
-    border-radius: 8px;
+    border-radius: 12px;
     padding: 10px;
-    margin: 10px 0;
-    background: #fafafa;
+    background: linear-gradient(135deg, #f8f0ff, #e9d6ff);
+    border: 1px solid rgba(155, 89, 182, 0.3);
+    box-shadow: 0 0 15px rgba(155, 0, 255, 0.5);
+    transition: transform 0.2s ease, box-shadow 0.3s ease, background 0.3s ease;
 }
 
-.category-box h3 {
-    margin: 0 0 10px;
-    color: #9b59b6;
-}
-/* Delete button */
-.del-btn {
-    background: #e74c3c;
-    color: white;
+/* Hover effect */
+#tasksSection .task-item:hover,
+#pinnedTaskContainer .task-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 25px rgba(155, 0, 255, 0.9);
+    background: linear-gradient(135deg, #f3e6ff, #d8bfff);
 }
 
-.del-btn:hover {
-    background: #c0392b;
-}

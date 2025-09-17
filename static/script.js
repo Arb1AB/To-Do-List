@@ -1,5 +1,17 @@
 console.log("✅ script.js is loaded and working");
 
+// === LocalStorage Data ===
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let categories = JSON.parse(localStorage.getItem("categories")) || [];
+let pinMode = false;
+
+// === Save Data ===
+function saveData() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    localStorage.setItem("categories", JSON.stringify(categories));
+}
+
+// === Toggle Dashboard ===
 function toggleDashboard() {
     const dash = document.getElementById("dashboard");
     dash.classList.toggle("open");
@@ -8,88 +20,95 @@ function toggleDashboard() {
     const pinned = document.getElementById("pinnedTaskContainer");
 
     if (dash.classList.contains("open")) {
-        // Dashboard open → hide front page stuff
         taskBox.style.display = "none";
         pinned.style.display = "none";
     } else {
-        // Dashboard closed → show front page stuff
         taskBox.style.display = "block";
-        pinned.style.display = "flex"; // flex so tasks line up
+        pinned.style.display = "flex";
     }
 }
 
-// Load from localStorage
-let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
-let categories = JSON.parse(localStorage.getItem("categories")) || [];
-let pinMode = false;
+// === Create Task Element (Unified) ===
+function createTaskElement(task, index) {
+    const taskWrapper = document.createElement("div");
+    taskWrapper.classList.add("task-item");
 
-// Save data
-function saveData() {
-    localStorage.setItem("tasks", JSON.stringify(tasks));
-    localStorage.setItem("categories", JSON.stringify(categories));
+    const taskContent = document.createElement("p");
+    taskContent.innerHTML = task.text;
+    taskWrapper.appendChild(taskContent);
+
+    // More button
+    const moreBtn = document.createElement("button");
+    moreBtn.className = "more-btn";
+    moreBtn.textContent = "⚙️ More";
+    taskWrapper.appendChild(moreBtn);
+
+    // Dropdown menu
+    const menu = document.createElement("div");
+    menu.className = "more-menu";
+
+    // Pin / Unpin button
+    const pinBtn = document.createElement("button");
+    pinBtn.textContent = task.pinned ? "📌 Unpin" : "📌 Pin";
+    pinBtn.onclick = () => {
+        tasks[index].pinned = !tasks[index].pinned;
+        saveData();
+        renderAll();
+    };
+    menu.appendChild(pinBtn);
+
+    // Delete button
+    const delBtn = document.createElement("button");
+    delBtn.textContent = "🗑️ Delete";
+    delBtn.onclick = () => {
+        tasks.splice(index, 1);
+        saveData();
+        renderAll();
+    };
+    menu.appendChild(delBtn);
+
+    taskWrapper.appendChild(menu);
+
+    // Toggle dropdown
+    moreBtn.onclick = (e) => {
+        e.stopPropagation();
+        const isVisible = menu.style.display === "flex";
+        document.querySelectorAll(".more-menu").forEach(m => m.style.display = "none");
+        menu.style.display = isVisible ? "none" : "flex";
+    };
+
+    // Close when clicking outside
+    document.addEventListener("click", () => {
+        menu.style.display = "none";
+    });
+
+    return taskWrapper;
 }
 
-// === Render Tasks (dashboard + pinned row) ===
+// === Render Tasks ===
+// === Render Tasks ===
 function renderTasks() {
     const tasksSection = document.getElementById("tasksSection");
     const pinnedContainer = document.getElementById("pinnedTaskContainer");
 
-    tasksSection.innerHTML = "<h2>Tasks</h2>";
+    // Tasks heading + container
+    tasksSection.innerHTML = "<h2>Tasks</h2><div class='task-list'></div>";
+    const taskList = tasksSection.querySelector(".task-list");
+
     pinnedContainer.innerHTML = "";
 
     tasks.forEach((task, index) => {
-        function createTaskElement() {
-            const taskWrapper = document.createElement("div");
-            taskWrapper.classList.add("task-item");
+        const element = createTaskElement(task, index);
+        taskList.appendChild(element);
 
-            const taskContent = document.createElement("p");
-            taskContent.innerHTML = task.text;
-
-            const btnContainer = document.createElement("div");
-            btnContainer.classList.add("task-buttons");
-
-            // Pin button
-            const pinBtn = document.createElement("button");
-            pinBtn.textContent = task.pinned
-                ? `${task.category ? task.category + " " : ""}📍 Pinned`
-                : "📌 Pin";
-            pinBtn.classList.add("pin-btn");
-            pinBtn.addEventListener("click", function () {
-                tasks[index].pinned = !tasks[index].pinned;
-                saveData();
-                renderAll();
-            });
-
-            // Delete button
-            const delBtn = document.createElement("button");
-            delBtn.textContent = "🗑 Delete";
-            delBtn.classList.add("del-btn");
-            delBtn.addEventListener("click", function () {
-                tasks.splice(index, 1); // remove task
-                saveData();
-                renderAll();
-            });
-
-            btnContainer.appendChild(pinBtn);
-            btnContainer.appendChild(delBtn);
-
-            taskWrapper.appendChild(taskContent);
-            taskWrapper.appendChild(btnContainer);
-
-            return taskWrapper;
-        }
-
-        // Dashboard
-        tasksSection.appendChild(createTaskElement());
-
-        // Pinned row
         if (task.pinned) {
-            pinnedContainer.appendChild(createTaskElement());
+            const pinnedElement = createTaskElement(task, index);
+            pinnedContainer.appendChild(pinnedElement);
         }
     });
 }
 
-// === Render Categories in Dashboard ===
+// === Render Categories ===
 function renderCategories() {
     const container = document.getElementById("categoriesContainer");
     container.innerHTML = "";
@@ -102,7 +121,6 @@ function renderCategories() {
         title.textContent = cat;
         catBox.appendChild(title);
 
-        // Tasks inside this category
         tasks.filter(t => t.category === cat).forEach(t => {
             const taskItem = document.createElement("p");
             taskItem.innerHTML = t.text;
@@ -146,7 +164,7 @@ document.getElementById("createCategoryBtn").addEventListener("click", function 
     }
 });
 
-// === Pin toggle in task box ===
+// === Pin Toggle in Task Box ===
 document.getElementById("pinToggleBtn").addEventListener("click", function () {
     pinMode = !pinMode;
     this.textContent = pinMode ? "📍 Pinned" : "📌 Pin";
@@ -170,15 +188,15 @@ document.getElementById("addTaskBtn").addEventListener("click", function () {
     }
 });
 
-// === Enter key shortcut ===
+// === Enter Key Shortcut ===
 document.getElementById("taskInput").addEventListener("keypress", function (e) {
-    if (e.key === "Enter" && !e.shiftKey) {  
+    if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
         document.getElementById("addTaskBtn").click();
     }
 });
 
-// === More Options toggle ===
+// === More Options toggle in Task Box ===
 document.getElementById("moreBtn").addEventListener("click", function () {
     const panel = document.getElementById("moreOptions");
     if (panel.style.display === "block") {
@@ -240,5 +258,5 @@ document.getElementById("scanBtn").addEventListener("click", function () {
     document.getElementById("fileInput").click();
 });
 
-// === Load everything on startup ===
+// === Initial Render ===
 renderAll();
