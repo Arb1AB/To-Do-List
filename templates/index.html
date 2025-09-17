@@ -8,8 +8,13 @@
 </head>
 <body>
     <header onclick="toggleDashboard()">
-        My Dashboard
-    </header>
+    My Dashboard
+    <div class="header-controls">
+        <input type="text" id="searchInput" placeholder="🔍 Search tasks...">
+        <button id="darkModeToggle">🌙 Dark Mode</button>
+    </div>
+</header>
+
     
     <!-- Pinned tasks (front page, always visible) -->
     <div id="pinnedTaskContainer"></div>
@@ -18,10 +23,11 @@
     <div id="dashboard" class="dashboard">
         <div class="section" id="tasksSection">
             <h2>Tasks</h2>
+            <!-- 🔍 Search Bar -->
+            <input type="text" id="searchInput" placeholder="Search tasks..." />
             <p id="placeholderText">Here we’ll add and display tasks.</p>
         </div>
       
-
         <!-- Categories -->
         <div class="section" id="categoriesSection">
             <h2>Categories</h2>
@@ -35,6 +41,12 @@
         <div class="task-header">New Task</div>
         <textarea id="taskInput" placeholder="Enter your task here..."></textarea>
 
+        <!-- Category Selection Dropdown (ONLY here) -->
+        <div class="custom-select-wrapper">
+            <div id="categorySelectDisplay" class="custom-select-display">📂 No Category ▾</div>
+            <div id="categoryOptions" class="custom-select-options hidden"></div>
+        </div>
+
         <div class="task-actions">
             <button id="addTaskBtn">Add Task</button>
             <button id="moreBtn">More ▾</button>
@@ -43,27 +55,33 @@
         <!-- Right-side controls -->
         <div class="task-extra-controls">
             <button id="pinToggleBtn" title="Pin task">📌</button>
-            <button id="categoryBtn" title="Choose Category">📂</button>
-<div id="categoryDropdown" class="dropdown hidden"></div>
         </div>
 
         <!-- Hidden panel -->
         <div id="moreOptions">
-            <!-- Attachments -->
             <label for="fileInput" class="custom-btn">Add Attachment</label>
             <input type="file" id="fileInput" style="display:none">
 
-            <!-- Link -->
             <button id="linkBtn">Add Link</button>
 
-            <!-- Formatting -->
             <div id="formattingTools">
                 <button type="button" onclick="formatText('bold')"><b>B</b></button>
                 <button type="button" onclick="formatText('italic')"><i>I</i></button>
             </div>
 
-            <!-- Scan -->
             <button id="scanBtn">Scan Document</button>
+        </div>
+    </div>
+
+    <!-- ✅ Category Modal (outside taskBox) -->
+    <div id="categoryModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Create Category</h3>
+            <input type="text" id="newCategoryName" placeholder="Enter category name..." />
+            <div class="modal-actions">
+                <button id="saveCategoryBtn">Save</button>
+                <button id="cancelCategoryBtn">Cancel</button>
+            </div>
         </div>
     </div>
 </body>

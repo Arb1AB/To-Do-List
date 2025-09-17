@@ -28,10 +28,18 @@ function toggleDashboard() {
     }
 }
 
-// === Create Task Element (Unified) ===
+// === Create Task Element (Unified with More dropdown) ===
 function createTaskElement(task, index) {
     const taskWrapper = document.createElement("div");
     taskWrapper.classList.add("task-item");
+
+    // === Category label (if exists) ===
+    if (task.category) {
+        const catLabel = document.createElement("div");
+        catLabel.classList.add("task-category-label");
+        catLabel.textContent = "📂 " + task.category;
+        taskWrapper.appendChild(catLabel);
+    }
 
     const taskContent = document.createElement("p");
     taskContent.innerHTML = task.text;
@@ -85,8 +93,7 @@ function createTaskElement(task, index) {
     return taskWrapper;
 }
 
-// === Render Tasks ===
-// === Render Tasks ===
+// === Render Tasks (Uncategorized + Pinned) ===
 function renderTasks() {
     const tasksSection = document.getElementById("tasksSection");
     const pinnedContainer = document.getElementById("pinnedTaskContainer");
@@ -98,9 +105,13 @@ function renderTasks() {
     pinnedContainer.innerHTML = "";
 
     tasks.forEach((task, index) => {
-        const element = createTaskElement(task, index);
-        taskList.appendChild(element);
+        // Uncategorized tasks only
+        if (!task.category) {
+            const element = createTaskElement(task, index);
+            taskList.appendChild(element);
+        }
 
+        // Pinned tasks (front page)
         if (task.pinned) {
             const pinnedElement = createTaskElement(task, index);
             pinnedContainer.appendChild(pinnedElement);
@@ -108,7 +119,7 @@ function renderTasks() {
     });
 }
 
-// === Render Categories ===
+// === Render Categories in Dashboard ===
 function renderCategories() {
     const container = document.getElementById("categoriesContainer");
     container.innerHTML = "";
@@ -117,31 +128,78 @@ function renderCategories() {
         const catBox = document.createElement("div");
         catBox.classList.add("category-box");
 
-        const title = document.createElement("h3");
-        title.textContent = cat;
-        catBox.appendChild(title);
+        // Header
+        const header = document.createElement("div");
+        header.classList.add("category-header");
+        header.innerHTML = `<span>${cat}</span><span>▾</span>`;
 
-        tasks.filter(t => t.category === cat).forEach(t => {
-            const taskItem = document.createElement("p");
-            taskItem.innerHTML = t.text;
-            catBox.appendChild(taskItem);
+        // Tasks inside this category
+        const taskContainer = document.createElement("div");
+        taskContainer.classList.add("category-tasks");
+
+        tasks
+            .filter(t => t.category === cat)
+            .forEach((t) => {
+                const realIndex = tasks.indexOf(t);
+                const taskEl = createTaskElement(t, realIndex);
+                taskContainer.appendChild(taskEl);
+            });
+
+        // Toggle expand/collapse
+        header.addEventListener("click", () => {
+            catBox.classList.toggle("open");
+            header.querySelector("span:last-child").textContent =
+                catBox.classList.contains("open") ? "▴" : "▾";
         });
 
+        catBox.appendChild(header);
+        catBox.appendChild(taskContainer);
         container.appendChild(catBox);
     });
 }
 
 // === Render Category Dropdown in Floating Box ===
 function renderCategoryDropdown() {
-    const select = document.getElementById("categorySelect");
-    if (!select) return;
-    select.innerHTML = '<option value="">No Category</option>';
+    const display = document.getElementById("categorySelectDisplay");
+    const optionsContainer = document.getElementById("categoryOptions");
 
+    if (!display || !optionsContainer) return;
+
+    // Clear options
+    optionsContainer.innerHTML = "";
+
+    // Default option
+    const defaultOpt = document.createElement("div");
+    defaultOpt.textContent = "📂 No Category";
+    defaultOpt.onclick = () => {
+        display.textContent = "📂 No Category ▾";
+        display.dataset.value = "";
+        optionsContainer.classList.add("hidden");
+    };
+    optionsContainer.appendChild(defaultOpt);
+
+    // Category options
     categories.forEach(cat => {
-        const option = document.createElement("option");
-        option.value = cat;
-        option.textContent = cat;
-        select.appendChild(option);
+        const opt = document.createElement("div");
+        opt.textContent = "📂 " + cat;
+        opt.onclick = () => {
+            display.textContent = "📂 " + cat + " ▾";
+            display.dataset.value = cat;
+            optionsContainer.classList.add("hidden");
+        };
+        optionsContainer.appendChild(opt);
+    });
+
+    // Toggle dropdown
+    display.onclick = () => {
+        optionsContainer.classList.toggle("hidden");
+    };
+
+    // Close on outside click
+    document.addEventListener("click", (e) => {
+        if (!display.contains(e.target) && !optionsContainer.contains(e.target)) {
+            optionsContainer.classList.add("hidden");
+        }
     });
 }
 
@@ -152,16 +210,29 @@ function renderAll() {
     renderCategoryDropdown();
 }
 
-// === Create Category ===
+// === Category Modal ===
 document.getElementById("createCategoryBtn").addEventListener("click", function () {
-    const name = prompt("Enter category name:");
+    document.getElementById("categoryModal").classList.remove("hidden");
+});
+
+// Save category
+document.getElementById("saveCategoryBtn").addEventListener("click", function () {
+    const name = document.getElementById("newCategoryName").value.trim();
     if (name && !categories.includes(name)) {
         categories.push(name);
         saveData();
         renderAll();
+        document.getElementById("newCategoryName").value = "";
+        document.getElementById("categoryModal").classList.add("hidden");
     } else if (categories.includes(name)) {
         alert("Category already exists!");
     }
+});
+
+// Cancel modal
+document.getElementById("cancelCategoryBtn").addEventListener("click", function () {
+    document.getElementById("categoryModal").classList.add("hidden");
+    document.getElementById("newCategoryName").value = "";
 });
 
 // === Pin Toggle in Task Box ===
@@ -174,9 +245,9 @@ document.getElementById("pinToggleBtn").addEventListener("click", function () {
 // === Add Task ===
 document.getElementById("addTaskBtn").addEventListener("click", function () {
     const taskText = document.getElementById("taskInput").value.trim();
-    const category = document.getElementById("categorySelect")
-        ? document.getElementById("categorySelect").value
-        : null;
+    const category = document.getElementById("categorySelectDisplay")
+        ? document.getElementById("categorySelectDisplay").dataset.value || ""
+        : "";
 
     if (taskText !== "") {
         tasks.push({ text: taskText, pinned: pinMode, category });
@@ -212,9 +283,9 @@ document.getElementById("moreBtn").addEventListener("click", function () {
 document.getElementById("fileInput").addEventListener("change", function () {
     if (this.files.length > 0) {
         const fileName = this.files[0].name;
-        const category = document.getElementById("categorySelect")
-            ? document.getElementById("categorySelect").value
-            : null;
+        const category = document.getElementById("categorySelectDisplay")
+            ? document.getElementById("categorySelectDisplay").dataset.value || ""
+            : "";
 
         tasks.push({ text: `📎 <b>Attachment:</b> ${fileName}`, pinned: pinMode, category });
         saveData();
@@ -260,3 +331,35 @@ document.getElementById("scanBtn").addEventListener("click", function () {
 
 // === Initial Render ===
 renderAll();
+
+// === Dark Mode Toggle ===
+document.getElementById("darkModeToggle").addEventListener("click", function () {
+    document.body.classList.toggle("dark-mode");
+
+    if (document.body.classList.contains("dark-mode")) {
+        this.textContent = "☀️ Light Mode";
+        localStorage.setItem("darkMode", "enabled");
+    } else {
+        this.textContent = "🌙 Dark Mode";
+        localStorage.setItem("darkMode", "disabled");
+    }
+});
+
+// === Load Dark Mode from LocalStorage ===
+window.addEventListener("load", () => {
+    if (localStorage.getItem("darkMode") === "enabled") {
+        document.body.classList.add("dark-mode");
+        document.getElementById("darkModeToggle").textContent = "☀️ Light Mode";
+    }
+});
+
+// === Live Search Filter ===
+document.getElementById("searchInput").addEventListener("input", function () {
+    const query = this.value.toLowerCase();
+    const taskItems = document.querySelectorAll(".task-item");
+
+    taskItems.forEach(task => {
+        const text = task.innerText.toLowerCase();
+        task.style.display = text.includes(query) ? "block" : "none";
+    });
+});

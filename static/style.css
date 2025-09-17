@@ -282,3 +282,349 @@ header {
     background: linear-gradient(135deg, #f3e6ff, #d8bfff);
 }
 
+/* Category box (glowing folder) */
+.category-box {
+    border: 2px solid rgba(155, 89, 182, 0.5);
+    border-radius: 12px;
+    margin: 10px 0;
+    background: linear-gradient(135deg, #faf0ff, #e6ccff);
+    box-shadow: 0 0 12px rgba(155, 0, 255, 0.4);
+    overflow: hidden;
+    transition: box-shadow 0.3s ease, transform 0.2s ease;
+}
+.category-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px rgba(155, 0, 255, 0.8);
+}
+
+/* Category header (clickable) */
+.category-header {
+    padding: 10px;
+    font-weight: bold;
+    color: #9b59b6;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Dropdown icon */
+.category-header span {
+    font-size: 1.2em;
+}
+
+/* Category task container */
+.category-tasks {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease, opacity 0.5s ease;
+    opacity: 0;
+    padding: 0 10px;
+}
+
+/* Open state */
+.category-box.open .category-tasks {
+    max-height: 500px;
+    opacity: 1;
+    padding: 10px;
+}
+/* Category dropdown (inside task box) */
+/* Category dropdown (inside task box) */
+#categorySelect {
+    width: 100%;
+    margin: 8px 0;
+    padding: 10px 12px;
+    border: 2px solid #9b59b6;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #fdf9ff, #f3e6ff);
+    font-size: 0.95em;
+    font-weight: bold;
+    color: #5a2d82;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(155, 0, 255, 0.4);
+    transition: all 0.3s ease;
+    appearance: none; /* remove default arrow */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    position: relative;
+}
+
+/* Add custom arrow */
+#categorySelect::after {
+    content: "▾";
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1em;
+    color: #9b59b6;
+    pointer-events: none;
+}
+
+#categorySelect:hover {
+    background: linear-gradient(135deg, #f8f0ff, #e9d6ff);
+    box-shadow: 0 0 18px rgba(155, 0, 255, 0.6);
+}
+
+#categorySelect:focus {
+    outline: none;
+    background: linear-gradient(135deg, #f3e6ff, #e0c4ff);
+    box-shadow: 0 0 20px rgba(155, 0, 255, 0.8);
+}
+
+/* Dropdown options */
+#categorySelect option {
+    background: #fff;
+    color: #5a2d82;
+    font-weight: bold;
+    padding: 8px;
+    border-radius: 6px;
+}
+
+/* === Modal for Category Creation === */
+.modal {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 3000;
+}
+
+.modal.hidden { display: none; }
+
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 0 25px rgba(155, 0, 255, 0.7);
+  animation: fadeIn 0.3s ease;
+  text-align: center;
+  min-width: 250px;
+}
+
+.modal-content h3 {
+  margin-bottom: 10px;
+  color: #9b59b6;
+}
+
+.modal-content input {
+  width: 100%;
+  padding: 8px;
+  border: 2px solid #9b59b6;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.modal-actions button {
+  flex: 1;
+  padding: 8px;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#saveCategoryBtn {
+  background: #9b59b6;
+  color: white;
+}
+#saveCategoryBtn:hover { background: #7d3c98; }
+
+#cancelCategoryBtn { background: #eee; }
+#cancelCategoryBtn:hover { background: #ddd; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+/* Category label inside tasks */
+.task-category-label {
+    font-size: 0.75em;
+    font-weight: bold;
+    color: #9b59b6;
+    margin-bottom: 5px;
+    text-shadow: 0 0 5px rgba(155, 0, 255, 0.5);
+}
+/* Wrapper */
+.custom-select-wrapper {
+  position: relative;
+  width: 100%;
+  margin: 8px 0;
+  font-size: 0.95em;
+  font-weight: bold;
+  color: #5a2d82;
+}
+
+/* Display (the main button) */
+.custom-select-display {
+  background: linear-gradient(135deg, #fdf9ff, #f3e6ff);
+  padding: 10px 12px;
+  border: 2px solid #9b59b6;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(155, 0, 255, 0.4);
+  transition: all 0.3s ease;
+}
+
+.custom-select-display:hover {
+  background: linear-gradient(135deg, #f8f0ff, #e9d6ff);
+  box-shadow: 0 0 18px rgba(155, 0, 255, 0.6);
+}
+
+/* Options dropdown */
+.custom-select-options {
+  position: absolute;
+  top: 110%;
+  left: 0;
+  width: 100%;
+  background: white;
+  border: 2px solid #9b59b6;
+  border-radius: 8px;
+  box-shadow: 0 0 15px rgba(155, 0, 255, 0.7);
+  max-height: 180px;
+  overflow-y: auto;
+  z-index: 2000;
+  animation: fadeIn 0.3s ease;
+}
+
+.custom-select-options div {
+  padding: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.custom-select-options div:hover {
+  background: linear-gradient(135deg, #f3e6ff, #e0c4ff);
+}
+
+/* Hidden state */
+.hidden {
+  display: none;
+}
+/* === Dark Mode === */
+body.dark-mode {
+    background: #1e1e1e;
+    color: #f4f4f4;
+}
+
+body.dark-mode header {
+    background: #111;
+    color: #fff;
+}
+
+body.dark-mode .task-item,
+body.dark-mode #taskBox,
+body.dark-mode .category-box {
+    background: #2a2a2a;
+    border: 1px solid #555;
+    color: #f4f4f4;
+    box-shadow: 0 0 15px rgba(155, 0, 255, 0.5);
+}
+
+body.dark-mode button {
+    background: #444;
+    color: #fff;
+}
+
+body.dark-mode button:hover {
+    background: #666;
+}
+/* === Header Controls (right corner) === */
+.header-controls {
+    float: right;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: -5px;
+}
+
+#searchInput {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 2px solid #9b59b6;
+    font-size: 0.9em;
+    background: white;
+    color: #333;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 10px rgba(155, 0, 255, 0.2);
+}
+
+#searchInput:focus {
+    outline: none;
+    background: #f8f0ff;
+    box-shadow: 0 0 18px rgba(155, 0, 255, 0.6);
+}
+
+/* Dark Mode override for search */
+body.dark-mode #searchInput {
+    background: #2c2c2c;
+    color: white;
+    border: 2px solid #bbb;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
+}
+body.dark-mode #searchInput:focus {
+    background: #3a3a3a;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.6);
+}
+
+/* Dark mode toggle button */
+#darkModeToggle {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #9b59b6;
+    color: white;
+    transition: background 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    box-shadow: 0 0 10px rgba(155, 0, 255, 0.4);
+}
+#darkModeToggle:hover {
+    background: #7d3c98;
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px rgba(155, 0, 255, 0.7);
+}
+
+/* Dark Mode look */
+body.dark-mode #darkModeToggle {
+    background: #444;
+    color: #f1f1f1;
+    box-shadow: 0 0 10px rgba(255,255,255,0.2);
+}
+body.dark-mode #darkModeToggle:hover {
+    background: #666;
+    box-shadow: 0 0 15px rgba(255,255,255,0.5);
+}
+/* Header layout fix */
+header {
+    position: relative;
+    display: flex;
+    justify-content: center;   /* Center the title */
+    align-items: center;
+    background: #2c3e50;
+    color: white;
+    padding: 15px;
+    cursor: pointer;
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+/* Keep header controls on the right */
+.header-controls {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
