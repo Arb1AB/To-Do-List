@@ -1,31 +1,73 @@
 <!DOCTYPE html>
 <html lang="en">    
-    <head>
-        <meta charset="UTF-8">
-        <title>To-Do-List</title>
-        <link rel="stylesheet" href="/static/style.css">
-        <script src="/static/script.js" defer></script>
-    </title>
-    <body>
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do-List</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
     <header onclick="toggleDashboard()">
         My Dashboard
     </header>
+    
+    <!-- Pinned tasks (front page, always visible) -->
+    <div id="pinnedTaskContainer"></div>
 
+    <!-- Dashboard -->
     <div id="dashboard" class="dashboard">
-        <div class="section">
+        <div class="section" id="tasksSection">
             <h2>Tasks</h2>
-            <p>Here we’ll add and display tasks.</p>
+            <p id="placeholderText">Here we’ll add and display tasks.</p>
         </div>
         <div class="section">
             <h2>Calendar</h2>
             <p>Here we’ll connect tasks with dates and times.</p>
         </div>
-        <div class="section">
+
+        <!-- Categories -->
+        <div class="section" id="categoriesSection">
             <h2>Categories</h2>
-            <p>Here we’ll create folders/tags for tasks (like School, Work).</p>
+            <button id="createCategoryBtn">+ Create Category</button>
+            <div id="categoriesContainer"></div>
         </div>
     </div>
 
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <!-- Floating Task Box -->
+    <div id="taskBox">
+        <div class="task-header">New Task</div>
+        <textarea id="taskInput" placeholder="Enter your task here..."></textarea>
+
+        <div class="task-actions">
+            <button id="addTaskBtn">Add Task</button>
+            <button id="moreBtn">More ▾</button>
+        </div>
+
+        <!-- Right-side controls -->
+        <div class="task-extra-controls">
+            <button id="pinToggleBtn" title="Pin task">📌</button>
+            <button id="categoryBtn" title="Choose Category">📂</button>
+<div id="categoryDropdown" class="dropdown hidden"></div>
+        </div>
+
+        <!-- Hidden panel -->
+        <div id="moreOptions">
+            <!-- Attachments -->
+            <label for="fileInput" class="custom-btn">Add Attachment</label>
+            <input type="file" id="fileInput" style="display:none">
+
+            <!-- Link -->
+            <button id="linkBtn">Add Link</button>
+
+            <!-- Formatting -->
+            <div id="formattingTools">
+                <button type="button" onclick="formatText('bold')"><b>B</b></button>
+                <button type="button" onclick="formatText('italic')"><i>I</i></button>
+            </div>
+
+            <!-- Scan -->
+            <button id="scanBtn">Scan Document</button>
+        </div>
+    </div>
 </body>
 </html>
